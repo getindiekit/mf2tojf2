@@ -9,6 +9,47 @@ import { mf2tojf2, mf2tojf2referenced } from "../lib/mf2tojf2.js";
 setGlobalDispatcher(mockClient());
 
 describe("mf2tojf2", () => {
+  it("Selects the unique top-level entry matching the page URL", async () => {
+    const pageUrl = "https://site.example/posts/lunch";
+    const items = [
+      { type: ["h-card"], properties: { name: ["Author"], url: [pageUrl] } },
+      {
+        type: ["h-entry"],
+        properties: { name: ["Breakfast"], url: ["/posts/breakfast"] },
+      },
+      {
+        type: ["h-entry"],
+        properties: { name: ["Lunch"], url: ["/short", "./lunch"] },
+      },
+    ];
+    const expected = {
+      type: "entry",
+      name: "Lunch",
+      url: ["/short", "./lunch"],
+    };
+
+    assert.deepEqual(mf2tojf2({ items }, { pageUrl }), expected);
+    assert.deepEqual(
+      await mf2tojf2referenced({ items }, { pageUrl }),
+      expected,
+    );
+    assert.equal(mf2tojf2({ items }).children?.length, 3);
+  });
+
+  it("Keeps the collection when there is no unique top-level match", () => {
+    const pageUrl = "https://site.example/posts/lunch";
+    const entry = { type: ["h-entry"], properties: { url: [pageUrl] } };
+    const feed = { type: ["h-feed"], children: [entry] };
+    const other = { type: ["h-entry"], properties: { url: ["", "?page=2"] } };
+
+    for (const items of [
+      [entry, entry],
+      [feed, other],
+    ]) {
+      assert.deepEqual(mf2tojf2({ items }, { pageUrl }), mf2tojf2({ items }));
+    }
+  });
+
   it("Returns empty object from empty object", () => {
     const expected = {};
 
