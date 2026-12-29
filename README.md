@@ -44,6 +44,16 @@ Returns:
 }
 ```
 
+### Selecting the main entry
+
+A post page can include an author card and several entries. Pass the page URL to either conversion function to select the one top-level `h-entry` whose `url` matches it.
+
+```js
+const jf2 = mf2tojf2(mf2, { pageUrl: "https://example.com/posts/lunch" });
+```
+
+Relative URLs resolve against `pageUrl`. If you omit the URL or there is no unique match, the conversion keeps all items. Entries nested inside a feed stay in that feed.
+
 ### With references (asynchronous)
 
 JF2 can include [a `references` property](https://jf2.spec.indieweb.org/#using-references) to exclude any non-authoritative data from the defined object.
@@ -96,6 +106,8 @@ Returns:
   }
 }
 ```
+
+For each referenced page, the converter uses the final URL after redirects to select a matching entry. The original URL remains the key in `references`.
 
 > [!NOTE]\
 > Values for `audio`, `featured`, `photo`, `url`, `video` and any property prefixed with `mp-`, are excluded from referencing.

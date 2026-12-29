@@ -102,6 +102,26 @@ describe("fetchReferences", () => {
     );
   });
 
+  it("Selects the entry matching a reference’s final URL after redirects", async (t) => {
+    const original = "https://short.example/post";
+    const finalUrl = "https://site.example/posts/lunch";
+    const response = new Response(
+      `<div class="h-card"><span class="p-name">Author</span></div>
+       <a class="h-entry u-url p-name" href="./lunch">Lunch</a>`,
+      { headers: { "content-type": "text/html" } },
+    );
+    Object.defineProperty(response, "url", { value: finalUrl });
+    t.mock.method(globalThis, "fetch", async () => response);
+
+    const result = await fetchReferences({ "bookmark-of": original });
+
+    assert.deepEqual(result.references?.[original], {
+      type: "entry",
+      name: "Lunch",
+      url: finalUrl,
+    });
+  });
+
   it("Fetches each referenced URL once", async (t) => {
     const fetchMock = t.mock.method(
       globalThis,
